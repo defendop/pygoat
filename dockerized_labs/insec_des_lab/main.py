@@ -33,7 +33,7 @@ def deserialize_data():
         serialized_data = request.form.get('serialized_data', '')
         decoded_data = base64.b64decode(serialized_data)
         # Intentionally vulnerable deserialization, matching PyGoat
-        user = pickle.loads(decoded_data)
+        user = ast.literal_eval(decoded_data)
         
         if isinstance(user, User):
             if user.is_admin:
