@@ -46,8 +46,11 @@ class DoItFast(View):
         if port == None:
             return JsonResponse({'message': 'failed', 'status': '500', 'endpoint': 'None'})
         
-        command = f"docker run -d -p {port}:{chal.docker_port} {chal.docker_image}"
-        process = subprocess.Popen(command.split(" "), stdout=subprocess.PIPE)
+        process = subprocess.Popen(
+            ["docker", "run", "-d", "-p", f"{port}:{chal.docker_port}", chal.docker_image],
+            stdout=subprocess.PIPE,
+            shell=False,
+        )
         output, error = process.communicate()
         container_id = output.decode('utf-8').strip()
         
@@ -77,8 +80,11 @@ class DoItFast(View):
 
         user_chal.is_live = False
         user_chal.save()
-        command = f"docker stop {user_chal.container_id}"
-        process = subprocess.Popen(command.split(" "), stdout=subprocess.PIPE)
+        process = subprocess.Popen(
+            ["docker", "stop", user_chal.container_id],
+            stdout=subprocess.PIPE,
+            shell=False,
+        )
         output, error = process.communicate()
         return JsonResponse({'message': 'success', 'status': '200'})
     
